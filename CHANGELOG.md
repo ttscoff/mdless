@@ -1,3 +1,10 @@
+2.1.72
+: **iTerm image output:** iTerm is detected from TERM_PROGRAM, so iTerm uses its own format.
+: **Default theme:** Updated default heading and emphasis colors for cleaner scanning, removing heading padding characters and visible bold asterisks.
+: **Bundled themes:** Added built-in theme support and bundled the classic original theme as `brett` (selectable with `-t brett` or `:theme: brett`), while preserving user overrides in `~/.config/mdless/`.
+: **Kitty image output:** kitty terminals get kitty image output instead of sixels.
+: **Full-path less pager:** Automatically pass `-FXr` when `$PAGER` is set to a full path such as `/usr/bin/less` so ANSI colors are preserved.
+
 2.1.71
 : **iTerm image output:** iTerm is detected from TERM_PROGRAM, so iTerm uses its own format.
 : **Default theme:** Updated default heading and emphasis colors for cleaner scanning, removing heading padding characters and visible bold asterisks.
