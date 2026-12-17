@@ -24,7 +24,7 @@ Terminal Markdown
 - Create git release (`git release create X.X.X`)
 - `gem push pkg/mdless-X.X.X.gem`
 
-@run(./pushgem.fish)
+@include(gem:Release Gem) Release Gem
 @include(Update Blog Project)
 
 ## Strike
