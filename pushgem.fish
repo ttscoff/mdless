@@ -1,7 +1,7 @@
 #!/opt/homebrew/bin/fish
 
 set -l ver (rake bump[inc])
-changelog -f git >current_changelog.md
+changelog -f keepachangelog >current_changelog.md
 changelog -u
 git commit -a -F current_changelog.md
 git push
