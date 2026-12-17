@@ -102,7 +102,8 @@ module CLIMarkdown
         end
 
         default(:theme, "default")
-        opts.on("-t", "--theme=THEME_NAME", "Specify an alternate color theme to load") do |theme|
+        opts.on("-t", "--theme=THEME_NAME",
+                "Specify an alternate color theme to load (bundled: #{(["default"] + MDLess.bundled_themes).join(", ")})") do |theme|
           MDLess.options[:theme] = theme
         end
 
@@ -149,9 +150,13 @@ module CLIMarkdown
                                 "populating a new theme if needed. Use after --theme in the command.") do
           raise "No $EDITOR defined" unless ENV["EDITOR"]
 
-          theme = MDLess.options[:theme] =~ /default/ ? "mdless" : MDLess.options[:theme]
+          theme = MDLess.options[:theme] =~ /\Adefault(\.theme)?\z/i ? "mdless" : MDLess.options[:theme].sub(/\.theme\z/i, "")
           theme = File.expand_path("~/.config/mdless/#{theme}.theme")
-          File.open(theme, "w") { |f| f.puts(YAML.dump(MDLess.theme)) } unless File.exist?(theme)
+          unless File.exist?(theme)
+            contents = YAML.dump(MDLess.theme)
+            FileUtils.mkdir_p(File.dirname(theme))
+            File.open(theme, "w") { |f| f.puts(contents) }
+          end
           `#{ENV["EDITOR"]} '#{theme}'`
           Process.exit 0
         end
@@ -263,7 +268,7 @@ module CLIMarkdown
       if MDLess.options[:update_theme]
         FileUtils.mkdir_p(File.dirname(config))
 
-        theme = MDLess.options[:theme] =~ /default/ ? "mdless" : MDLess.options[:theme]
+        theme = MDLess.options[:theme] =~ /\Adefault(\.theme)?\z/i ? "mdless" : MDLess.options[:theme].sub(/\.theme\z/i, "")
         theme = File.join(File.dirname(config), "#{theme}.theme")
         contents = YAML.dump(MDLess.theme)
 
@@ -659,7 +664,7 @@ module CLIMarkdown
       end
 
       pg = pagers.first
-      args = case pg
+      args = case File.basename(pg.to_s)
         # when 'delta'
         #   ' --pager="less -FXr"'
         when "less"

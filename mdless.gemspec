@@ -10,7 +10,7 @@ spec = Gem::Specification.new do |s|
   s.summary = 'A pager like less, but for Markdown files'
   s.description = 'A CLI that provides a formatted and highlighted view of Markdown files in a terminal'
   s.license = 'MIT'
-  s.files = Dir['lib/**/*.rb'] + Dir['bin/*']
+  s.files = Dir['lib/**/*.rb'] + Dir['lib/mdless/themes/*.theme'] + Dir['bin/*']
   s.files << 'CHANGELOG.md'
   s.files << 'README.md'
   s.require_paths << 'lib'

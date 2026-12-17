@@ -8,34 +8,34 @@ module CLIMarkdown
         'color' => 'd white on_black'
       },
       'emphasis' => {
-        'bold' => 'b',
-        'bold_character' => '**',
-        'italic' => 'u i',
+        'bold' => 'b intense_white',
+        'bold_character' => '',
+        'italic' => 'i',
         'italic_character' => '_',
-        'bold-italic' => 'b u i'
+        'bold-italic' => 'b i'
       },
       'highlight' => 'b black on_yellow',
       'h1' => {
-        'color' => 'b intense_black on_white',
-        'pad' => 'd black on_white',
-        'pad_char' => '='
+        'color' => 'b yellow',
+        'pad' => 'yellow',
+        'pad_char' => ''
       },
       'h2' => {
-        'color' => 'b white on_intense_black',
-        'pad' => 'd white on_intense_black',
-        'pad_char' => '-'
+        'color' => 'intense_magenta',
+        'pad' => 'intense_magenta',
+        'pad_char' => ''
       },
       'h3' => {
-        'color' => 'u b yellow'
+        'color' => 'b cyan'
       },
       'h4' => {
-        'color' => 'u yellow'
+        'color' => 'b blue'
       },
       'h5' => {
-        'color' => 'b white'
+        'color' => 'b i intense_blue'
       },
       'h6' => {
-        'color' => 'b white'
+        'color' => 'b intense_red'
       },
       'link' => {
         'brackets' => 'b black',
@@ -120,6 +120,29 @@ module CLIMarkdown
       }
     }.freeze
 
+    BUNDLED_THEMES_DIR = File.expand_path('themes', __dir__)
+
+    def bundled_themes
+      return [] unless File.directory?(BUNDLED_THEMES_DIR)
+
+      Dir.glob(File.join(BUNDLED_THEMES_DIR, '*.theme'))
+         .map { |f| File.basename(f, '.theme') }
+         .sort
+    end
+
+    def bundled_theme_file(theme)
+      return nil unless theme && !theme.strip.empty?
+
+      name = theme.strip.sub(/\.theme\z/i, '')
+      return nil unless File.basename(name) == name
+
+      [name, name.downcase].uniq.each do |candidate|
+        path = File.join(BUNDLED_THEMES_DIR, "#{candidate}.theme")
+        return path if File.exist?(path)
+      end
+      nil
+    end
+
     def load_theme_file(theme_file)
       raise "Theme #{theme_file} doesn't exist" unless File.exist?(theme_file)
 
@@ -133,13 +156,13 @@ module CLIMarkdown
         #   f.puts theme.to_yaml
         # }
       rescue StandardError => e
-        @log.warn('Error merging user theme')
+        MDLess.log.warn('Error merging user theme')
         warn e
         warn e.backtrace
         theme = THEME_DEFAULTS
         if File.basename(theme_file) =~ /mdless\.theme/
           FileUtils.rm(theme_file)
-          @log.info("Rewriting default theme file to #{theme_file}")
+          MDLess.log.info("Rewriting default theme file to #{theme_file}")
           File.open(theme_file, 'w') { |f| f.puts theme.to_yaml }
         end
       end
@@ -149,25 +172,34 @@ module CLIMarkdown
     def load_theme(theme)
       config_dir = File.expand_path('~/.config/mdless')
       default_theme_file = File.join(config_dir, 'mdless.theme')
-      if theme =~ /default/i || !theme
-        theme_file = default_theme_file
-      else
-        theme = theme.strip.sub(/(\.theme)?$/, '.theme')
-        theme_file = File.join(config_dir, theme)
-      end
 
       unless File.directory?(config_dir)
-        @log.info("Creating config directory at #{config_dir}")
+        MDLess.log.info("Creating config directory at #{config_dir}")
         FileUtils.mkdir_p(config_dir)
+      end
+
+      if theme =~ /\Adefault(\.theme)?\z/i || !theme
+        theme_file = default_theme_file
+      else
+        theme_filename = theme.strip.sub(/(\.theme)?\z/i, '.theme')
+        user_theme_file = File.join(config_dir, theme_filename)
+        theme_file = if File.exist?(user_theme_file)
+                       user_theme_file
+                     elsif (bundled = bundled_theme_file(theme))
+                       MDLess.log.info("Loading bundled theme #{theme}")
+                       bundled
+                     else
+                       user_theme_file
+                     end
       end
 
       unless File.exist?(theme_file)
         if File.exist?(default_theme_file)
-          @log.info('Specified theme not found, using default')
+          MDLess.log.info('Specified theme not found, using default')
           theme_file = default_theme_file
         else
           theme = THEME_DEFAULTS
-          @log.info("Writing fresh theme file to #{theme_file}")
+          MDLess.log.info("Writing fresh theme file to #{theme_file}")
           File.open(theme_file, 'w') { |f| f.puts theme.to_yaml }
         end
       end

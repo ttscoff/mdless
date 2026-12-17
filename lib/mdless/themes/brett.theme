@@ -1,0 +1,24 @@
+---
+emphasis:
+  bold: b
+  bold_character: '**'
+  italic: u i
+  italic_character: _
+  bold-italic: b u i
+highlight: b black on_yellow
+h1:
+  color: b intense_black on_white
+  pad: d black on_white
+  pad_char: '='
+h2:
+  color: b white on_intense_black
+  pad: d white on_intense_black
+  pad_char: '-'
+h3:
+  color: u b yellow
+h4:
+  color: u yellow
+h5:
+  color: b white
+h6:
+  color: b white
